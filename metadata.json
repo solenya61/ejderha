@@ -1,0 +1,6 @@
+{
+  "name": "Berk Gökyüzü",
+  "description": "Berk Adası üzerinde mobil odaklı, sinematik 3D ejderha serbest uçuş deneyimi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
