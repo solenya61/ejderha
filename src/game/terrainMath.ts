@@ -132,6 +132,8 @@ export const ISLAND_MASSES: IslandLandmark[] = [
   { x: -48, z: 36, radius: 29, height: 17, flatness: 0.24, elongateX: 1.0, elongateZ: 1.1 },
   // Harbor beach arm east
   { x: 50, z: 38, radius: 31, height: 19, flatness: 0.24, elongateX: 1.05, elongateZ: 1.0 },
+  // Broad central land shelf connects the hall plateau, village, and harbor
+  { x: 0, z: 8, radius: 115, height: 28, flatness: 0.62, elongateX: 1.42, elongateZ: 0.94 },
   // Outer NW rugged islet (Raven Point style)
   { x: -165, z: -110, radius: 48, height: 56, flatness: 0.1, elongateX: 1.24, elongateZ: 0.95 },
   // Outer NE towering arch-isle
@@ -229,8 +231,8 @@ export function getTerrainHeight(x: number, z: number): number {
       const macroRidge = ridgedFbm2D(wx * 0.016 + i * 2.1, wz * 0.016 - i * 1.3, 5);
       const fineRidge = ridgedFbm2D(wx * 0.044 - i * 1.7, wz * 0.044 + i * 2.9, 3);
       const alpineMask = (1 - m.flatness * 0.78) * (1 - villageMask * 0.76);
-      const ridgeStrength = alpineMask * (14.0 + m.height * 0.34) * Math.pow(profile, 0.72);
-      const rockChisel = alpineMask * (fineRidge - 0.5) * 6.5 * profile;
+      const ridgeStrength = alpineMask * (10.0 + m.height * 0.25) * Math.pow(profile, 0.72);
+      const rockChisel = alpineMask * (fineRidge - 0.5) * 4.5 * profile;
       const microRock = fbm2D(x * 0.085, z * 0.085, 2) * 2.2 * profile;
 
       // Subtle stepped geological strata shelves on steeper flanks
@@ -368,7 +370,7 @@ export function generateForestTrees(count = 240): TreeDef[] {
     let z: number;
 
     if (pickOuter) {
-      const m = ISLAND_MASSES[6 + Math.floor(rng() * (ISLAND_MASSES.length - 6))];
+      const m = ISLAND_MASSES[7 + Math.floor(rng() * (ISLAND_MASSES.length - 7))];
       const a = rng() * Math.PI * 2;
       const r = Math.sqrt(rng()) * m.radius * 0.9;
       x = m.x + Math.cos(a) * r;

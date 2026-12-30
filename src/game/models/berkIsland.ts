@@ -183,7 +183,7 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
       `,
     })
   );
-  const skyDome = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(1450, 40, 24)), skyMat);
+  const skyDome = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(1450, 96, 48)), skyMat);
   group.add(skyDome);
 
   // --- 2. Starfield & Northern Lights Aurora (visible in night mode) ---
@@ -409,7 +409,60 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
       roughnessMap: textures.rockPhotoRoughness ?? terrainRoughness,
     })
   );
+  const terrainGrassCompile = terrainMat.onBeforeCompile;
+  const terrainGrassProgramKey = terrainMat.customProgramCacheKey;
+  if (textures.grassAlbedo) {
+    terrainMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uGrassAlbedoMap = { value: textures.grassAlbedo };
+      shader.uniforms.uGrassRoughnessMap = {
+        value: textures.grassPhotoRoughness ?? textures.rockPhotoRoughness ?? terrainRoughness,
+      };
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <map_pars_fragment>',
+          `#include <map_pars_fragment>
+           uniform sampler2D uGrassAlbedoMap;
+           uniform sampler2D uGrassRoughnessMap;`
+        )
+        .replace(
+          '#include <map_fragment>',
+          `#ifdef USE_MAP
+            vec4 sampledDiffuseColor = texture2D(map, vMapUv);
+            #ifdef DECODE_VIDEO_TEXTURE
+              sampledDiffuseColor = sRGBTransferEOTF(sampledDiffuseColor);
+            #endif
+            #ifdef USE_COLOR
+              float grassWeight = smoothstep(0.01, 0.055, vColor.g - max(vColor.r, vColor.b));
+            #else
+              float grassWeight = 0.0;
+            #endif
+            vec4 sampledGrassColor = texture2D(uGrassAlbedoMap, vMapUv);
+            sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, sampledGrassColor.rgb, grassWeight);
+            diffuseColor *= sampledDiffuseColor;
+          #endif`
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+           #ifdef USE_ROUGHNESSMAP
+             #ifdef USE_COLOR
+               float grassRoughnessWeight = smoothstep(0.01, 0.055, vColor.g - max(vColor.r, vColor.b));
+               float grassRoughness = texture2D(uGrassRoughnessMap, vRoughnessMapUv).g;
+               roughnessFactor = mix(roughnessFactor, grassRoughness, grassRoughnessWeight);
+             #endif
+           #endif`
+        );
+    };
+    terrainMat.customProgramCacheKey = () => 'berk-terrain-grass-v1';
+  }
   applyMieMistToMaterial(terrainMat, valleyMistUniforms, 1.0, 'terrain_mie');
+  const terrainMistCompile = terrainMat.onBeforeCompile;
+  terrainMat.onBeforeCompile = (shader, renderer) => {
+    terrainGrassCompile.call(terrainMat, shader, renderer);
+    terrainMistCompile.call(terrainMat, shader, renderer);
+  };
+  terrainMat.customProgramCacheKey = () =>
+    `${terrainGrassProgramKey.call(terrainMat)}_terrain_mie_grass`;
   const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
   terrainMesh.receiveShadow = true;
   terrainMesh.castShadow = true;
@@ -437,8 +490,8 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
         varying float vWaveH;
         void main() {
           vec4 wp = modelMatrix * vec4(position, 1.0);
-          float w1 = sin(wp.x * 0.032 + uTime * 0.95) * cos(wp.z * 0.028 + uTime * 0.72) * 0.85;
-          float w2 = sin(wp.x * 0.075 - wp.z * 0.055 + uTime * 1.48) * 0.35;
+          float w1 = sin(wp.x * 0.012 + uTime * 0.95) * cos(wp.z * 0.015 + uTime * 0.72) * 0.72;
+          float w2 = sin(wp.x * 0.022 - wp.z * 0.017 + uTime * 1.48) * 0.22;
           wp.y += w1 + w2;
           vWaveH = w1 + w2;
           vWorldPos = wp.xyz;
@@ -513,18 +566,18 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
           float mieGlow = pow(cosSun, 3.0) * 0.65 + pow(cosSun, 10.0) * 0.38;
           vec3 mistTint = mix(uMistColor, uMistSunColor, clamp(mieGlow * 0.56, 0.0, 0.85));
 
-          float nearClear = smoothstep(95.0, 380.0, dist);
-          float farAerial = smoothstep(155.0, 680.0, dist);
+          float nearClear = smoothstep(160.0, 520.0, dist);
+          float farAerial = smoothstep(340.0, 900.0, dist);
           float valleyAlpha = clamp(
-            nearClear * 0.68 * uMistStrength +
-            farAerial * (0.28 + mieGlow * 0.38) * uMistStrength,
+            nearClear * 0.32 * uMistStrength +
+            farAerial * (0.18 + mieGlow * 0.2) * uMistStrength,
             0.0,
-            0.74
+            0.42
           );
           col = mix(col, mistTint, valleyAlpha);
 
           float fogFactor = 1.0 - exp(-pow(dist * uFogDensity * 1.1, 2.0));
-          float horizonFade = smoothstep(520.0, 1280.0, dist);
+          float horizonFade = smoothstep(1400.0, 2400.0, dist);
           float totalFog = clamp(max(fogFactor, horizonFade), 0.0, 1.0);
           col = mix(col, mix(uFogColor, mistTint, 0.55), totalFog);
           gl_FragColor = vec4(col, 1.0);
@@ -534,7 +587,7 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
       `,
     })
   );
-  const oceanGeo = trackGeo(new THREE.PlaneGeometry(4200, 4200, 128, 128));
+  const oceanGeo = trackGeo(new THREE.PlaneGeometry(4200, 4200, 192, 192));
   oceanGeo.rotateX(-Math.PI / 2);
   const ocean = new THREE.Mesh(oceanGeo, oceanMat);
   ocean.position.y = SEA_LEVEL;
@@ -1153,13 +1206,13 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
     valleyMistUniforms.uMistColor.value.set(preset.fogColor).lerp(new THREE.Color(preset.skyHorizon), 0.28);
     valleyMistUniforms.uMistSunColor.value.set(preset.sunDiscColor);
     valleyMistUniforms.uMistSunDir.value.copy(skyUniforms.uSunDir.value);
-    valleyMistUniforms.uMistStrength.value = preset.id === 'golden' ? 0.85 : preset.id === 'day' ? 0.45 : preset.id === 'storm' ? 0.65 : 0.26;
+    valleyMistUniforms.uMistStrength.value = preset.id === 'golden' ? 0.22 : preset.id === 'day' ? 0.22 : preset.id === 'storm' ? 0.4 : 0.26;
 
     oceanUniforms.uDeepColor.value.set(preset.oceanDeep);
     oceanUniforms.uShallowColor.value.set(preset.oceanShallow);
     oceanUniforms.uSpecColor.value.set(preset.oceanSpecColor);
     oceanUniforms.uSunDir.value.copy(skyUniforms.uSunDir.value);
-    oceanUniforms.uFogColor.value.set(preset.skyHorizon).lerp(new THREE.Color(preset.fogColor), 0.32);
+    oceanUniforms.uFogColor.value.set(preset.oceanShallow).lerp(new THREE.Color(preset.skyHorizon), 0.2);
     oceanUniforms.uFogDensity.value = preset.fogDensity;
 
     cloudBaseColor.set(preset.cloudColor);
@@ -1184,7 +1237,7 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
 
     starMat.opacity = preset.starOpacity;
     auroraUniforms.uOpacity.value = preset.auroraOpacity;
-    skyUniforms.uMieStrength.value = preset.id === 'golden' ? 1.15 : preset.id === 'day' ? 0.65 : preset.id === 'storm' ? 0.4 : 0.22;
+    skyUniforms.uMieStrength.value = preset.id === 'golden' ? 0.92 : preset.id === 'day' ? 0.58 : preset.id === 'storm' ? 0.4 : 0.22;
 
     // Re-angle volumetric sun shafts dynamically toward sun direction
     const rayTilt = Math.atan2(preset.sunDirection[0], Math.max(0.2, preset.sunDirection[1])) * 0.52;

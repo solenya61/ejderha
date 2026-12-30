@@ -8,7 +8,7 @@ export const ATMOSPHERE_LIST: AtmospherePreset[] = [
     skyMid: '#7d4460',
     skyHorizon: '#f4a259',
     fogColor: '#e09a5e',
-    fogDensity: 0.00062,
+    fogDensity: 0.00034,
     sunColor: '#ffcb7a',
     sunIntensity: 3.75,
     sunDirection: [-0.46, 0.16, -0.87],

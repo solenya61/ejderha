@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FlightState } from '../types';
 import { VerletRibbon } from '../verlet';
 
@@ -23,6 +24,76 @@ export function createDragonModel(
   const group = new THREE.Group();
   const bodyGroup = new THREE.Group();
   group.add(bodyGroup);
+  let uploadedMouthAnchor: THREE.Object3D | null = null;
+  let uploadedWingTipAnchors: [THREE.Object3D, THREE.Object3D] | null = null;
+  let uploadedMixer: THREE.AnimationMixer | null = null;
+  let uploadedDragon: THREE.Group | null = null;
+  let disposed = false;
+
+  const disposeUploadedScene = (scene: THREE.Object3D) => {
+    const geometries = new Set<THREE.BufferGeometry>();
+    const materials = new Set<THREE.Material>();
+    const maps = new Set<THREE.Texture>();
+    scene.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      geometries.add(object.geometry);
+      const meshMaterials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of meshMaterials) {
+        materials.add(material);
+        for (const value of Object.values(material)) {
+          if (value instanceof THREE.Texture) maps.add(value);
+        }
+      }
+    });
+    geometries.forEach((geometry) => geometry.dispose());
+    materials.forEach((material) => material.dispose());
+    maps.forEach((texture) => texture.dispose());
+  };
+
+  const loadUploadedDragon = async () => {
+    const loader = new GLTFLoader();
+    try {
+      const gltf = await loader.loadAsync('/assets/night_fury.glb');
+      if (disposed) {
+        disposeUploadedScene(gltf.scene);
+        return;
+      }
+
+      const bounds = new THREE.Box3().setFromObject(gltf.scene);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      gltf.scene.position.sub(center);
+
+      const visual = new THREE.Group();
+      visual.rotation.y = Math.PI / 2;
+      visual.scale.setScalar(3);
+      visual.add(gltf.scene);
+
+      const mouth = new THREE.Object3D();
+      mouth.position.set(0, size.y * 0.05, -size.x * 0.46);
+      visual.add(mouth);
+      const leftWingTip = new THREE.Object3D();
+      const rightWingTip = new THREE.Object3D();
+      leftWingTip.position.set(-size.z * 0.46, 0, 0);
+      rightWingTip.position.set(size.z * 0.46, 0, 0);
+      visual.add(leftWingTip, rightWingTip);
+
+      uploadedMixer = new THREE.AnimationMixer(gltf.scene);
+      const flightClip = gltf.animations.find((clip) => /f_move01/i.test(clip.name)) ?? gltf.animations[0];
+      if (flightClip) {
+        uploadedMixer.clipAction(flightClip).setLoop(THREE.LoopRepeat, Infinity).play();
+      }
+
+      uploadedMouthAnchor = mouth;
+      uploadedWingTipAnchors = [leftWingTip, rightWingTip];
+      uploadedDragon = visual;
+      bodyGroup.visible = false;
+      group.add(visual);
+    } catch (error) {
+      console.warn('Uploaded Night Fury GLB could not be loaded; procedural dragon remains visible.', error);
+    }
+  };
+  void loadUploadedDragon();
 
   const geometries: THREE.BufferGeometry[] = [];
   const materials: THREE.Material[] = [];
@@ -665,6 +736,7 @@ export function createDragonModel(
   };
 
   const update = (state: FlightState, elapsed: number, dt: number) => {
+    uploadedMixer?.update(dt);
     group.position.set(state.x, state.y, state.z);
     group.rotation.order = 'YXZ';
     group.rotation.y = state.yaw;
@@ -782,16 +854,25 @@ export function createDragonModel(
   };
 
   const getMouthWorldPosition = (target: THREE.Vector3) => {
-    mouthAnchor.getWorldPosition(target);
+    (uploadedMouthAnchor ?? mouthAnchor).getWorldPosition(target);
     return target;
   };
 
   const getWingTipWorldPositions = (leftOut: THREE.Vector3, rightOut: THREE.Vector3) => {
-    leftWing.tipAnchor.getWorldPosition(leftOut);
-    rightWing.tipAnchor.getWorldPosition(rightOut);
+    const anchors = uploadedWingTipAnchors ?? [leftWing.tipAnchor, rightWing.tipAnchor];
+    anchors[0].getWorldPosition(leftOut);
+    anchors[1].getWorldPosition(rightOut);
   };
 
   const dispose = () => {
+    disposed = true;
+    if (uploadedDragon) {
+      group.remove(uploadedDragon);
+      disposeUploadedScene(uploadedDragon);
+      uploadedDragon = null;
+    }
+    uploadedMixer?.stopAllAction();
+    uploadedMixer = null;
     geometries.forEach((g) => g.dispose());
     materials.forEach((m) => m.dispose());
   };
