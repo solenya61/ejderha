@@ -29,6 +29,9 @@ function loadInitialAtmosphere(): AtmosphereId {
 }
 
 function loadInitialCamera(): CameraModeId {
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('map')) {
+    return 'wide';
+  }
   try {
     const val = localStorage.getItem(STORAGE_KEY_CAMERA);
     if (val === 'cinematic' || val === 'wide' || val === 'close') return val;
@@ -51,7 +54,7 @@ export default function App() {
   const engineRef = useRef<BerkFlightEngine | null>(null);
 
   const [phase, setPhase] = useState<GamePhase>(() => {
-    if (typeof window !== 'undefined' && window.location.search.includes('autostart=1')) {
+    if (typeof window !== 'undefined' && (window.location.search.includes('autostart=1') || window.location.search.includes('map=1'))) {
       return 'playing';
     }
     return 'title';
@@ -61,7 +64,6 @@ export default function App() {
   const [muted, setMuted] = useState<boolean>(loadInitialMuted);
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
   const [webglError, setWebglError] = useState(false);
-
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
@@ -217,6 +219,16 @@ export default function App() {
         </div>
       )}
 
+      {phase !== 'playing' && (
+        <div
+          aria-label={`Build ${__BUILD_VERSION__}`}
+          className="pointer-events-none fixed right-3 top-3 z-[60] flex items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/75 px-2.5 py-1 font-mono text-[9px] tracking-wide text-white/85 shadow-lg backdrop-blur"
+        >
+          <span className="text-amber-300">BUILD</span>
+          <code>{__BUILD_VERSION__.replace('+dirty', '*')}</code>
+        </div>
+      )}
+
       {!webglError && phase === 'title' && <TitleScreen onStart={handleStart} />}
 
       {!webglError && phase === 'playing' && (
@@ -225,6 +237,7 @@ export default function App() {
           atmosphere={atmosphere}
           cameraMode={cameraMode}
           muted={muted}
+          buildVersion={__BUILD_VERSION__}
           onSelectAtmosphere={handleSelectAtmosphere}
           onSelectCamera={handleSelectCamera}
           onToggleMute={handleToggleMute}

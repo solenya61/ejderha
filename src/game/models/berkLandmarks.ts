@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   GREAT_HALL_POS,
   SEA_LEVEL,
@@ -7,14 +8,29 @@ import {
   getTerrainHeight,
   ridgedFbm2D,
 } from '../terrainMath';
+import type { TreeDef } from '../terrainMath';
 import { MieMistUniforms, applyMieMistToMaterial } from './mieAtmosphere';
 
 export interface BerkLandmarkTextures {
   rockBump: THREE.CanvasTexture;
+  rockNormal?: THREE.CanvasTexture;
+  rockRoughness?: THREE.CanvasTexture;
+  rockAlbedo?: THREE.Texture;
+  rockPhotoNormal?: THREE.Texture;
+  rockPhotoRoughness?: THREE.Texture;
   wood: THREE.CanvasTexture;
+  woodNormal?: THREE.CanvasTexture;
+  woodRoughness?: THREE.CanvasTexture;
+  woodAlbedo?: THREE.Texture;
+  woodPhotoNormal?: THREE.Texture;
+  woodPhotoRoughness?: THREE.Texture;
   sail: THREE.CanvasTexture;
   roofShingle: THREE.CanvasTexture;
+  roofNormal?: THREE.CanvasTexture;
+  roofRoughness?: THREE.CanvasTexture;
   stoneWall: THREE.CanvasTexture;
+  stoneNormal?: THREE.CanvasTexture;
+  stoneRoughness?: THREE.CanvasTexture;
   glowSprite: THREE.CanvasTexture;
   cloudPuff: THREE.CanvasTexture;
 }
@@ -38,7 +54,8 @@ export interface BerkLandmarksBundle {
  */
 export function createBerkLandmarks(
   textures: BerkLandmarkTextures,
-  mieMist?: MieMistUniforms
+  mieMist?: MieMistUniforms,
+  heroTrees: TreeDef[] = []
 ): BerkLandmarksBundle {
   const group = new THREE.Group();
   const geometries: THREE.BufferGeometry[] = [];
@@ -56,12 +73,15 @@ export function createBerkLandmarks(
   // --- Shared Rich Architectural Materials ---
   const stoneMat = trackMat(
     new THREE.MeshStandardMaterial({
-      map: textures.stoneWall,
+      map: textures.rockAlbedo ?? textures.stoneWall,
       color: 0xbec6cd,
       roughness: 0.92,
       metalness: 0.06,
       bumpMap: textures.rockBump,
       bumpScale: 0.42,
+      normalMap: textures.rockPhotoNormal ?? textures.stoneNormal,
+      normalScale: textures.stoneNormal ? new THREE.Vector2(0.28, 0.28) : undefined,
+      roughnessMap: textures.rockPhotoRoughness ?? textures.stoneRoughness,
     })
   );
   const darkRockMat = trackMat(
@@ -71,6 +91,9 @@ export function createBerkLandmarks(
       metalness: 0.04,
       bumpMap: textures.rockBump,
       bumpScale: 0.55,
+      normalMap: textures.rockNormal,
+      normalScale: textures.rockNormal ? new THREE.Vector2(0.32, 0.32) : undefined,
+      roughnessMap: textures.rockRoughness,
     })
   );
   if (mieMist) {
@@ -78,10 +101,13 @@ export function createBerkLandmarks(
   }
   const woodMat = trackMat(
     new THREE.MeshStandardMaterial({
-      map: textures.wood,
+      map: textures.woodAlbedo ?? textures.wood,
       color: 0xffffff,
       roughness: 0.84,
       metalness: 0.04,
+      normalMap: textures.woodPhotoNormal ?? textures.woodNormal,
+      normalScale: textures.woodNormal ? new THREE.Vector2(0.22, 0.22) : undefined,
+      roughnessMap: textures.woodPhotoRoughness ?? textures.woodRoughness,
     })
   );
   const darkTimberMat = trackMat(
@@ -90,6 +116,9 @@ export function createBerkLandmarks(
       color: 0x7e6a56,
       roughness: 0.88,
       metalness: 0.03,
+      normalMap: textures.woodNormal,
+      normalScale: textures.woodNormal ? new THREE.Vector2(0.22, 0.22) : undefined,
+      roughnessMap: textures.woodRoughness,
     })
   );
   const roofMat = trackMat(
@@ -98,6 +127,9 @@ export function createBerkLandmarks(
       color: 0xc2b6a4,
       roughness: 0.92,
       metalness: 0.02,
+      normalMap: textures.roofNormal,
+      normalScale: textures.roofNormal ? new THREE.Vector2(0.2, 0.2) : undefined,
+      roughnessMap: textures.roofRoughness,
     })
   );
   const turfRoofMat = trackMat(
@@ -170,10 +202,10 @@ export function createBerkLandmarks(
   // Post-peace Berk painted Norse wall colors (HTTYD 2 / Hidden World authenticity)
   const houseWallMats = [
     woodMat,
-    trackMat(new THREE.MeshStandardMaterial({ map: textures.wood, color: 0xb64b3b, roughness: 0.85 })), // Nordic red
-    trackMat(new THREE.MeshStandardMaterial({ map: textures.wood, color: 0x4b7496, roughness: 0.85 })), // Fjord blue
-    trackMat(new THREE.MeshStandardMaterial({ map: textures.wood, color: 0xc29346, roughness: 0.85 })), // Ochre gold
-    trackMat(new THREE.MeshStandardMaterial({ map: textures.wood, color: 0x5c8057, roughness: 0.85 })), // Moss green
+    trackMat(new THREE.MeshStandardMaterial({ map: textures.woodAlbedo ?? textures.wood, normalMap: textures.woodPhotoNormal ?? textures.woodNormal, roughnessMap: textures.woodPhotoRoughness ?? textures.woodRoughness, normalScale: textures.woodNormal ? new THREE.Vector2(0.22, 0.22) : undefined, color: 0xb64b3b, roughness: 0.85 })), // Nordic red
+    trackMat(new THREE.MeshStandardMaterial({ map: textures.woodAlbedo ?? textures.wood, normalMap: textures.woodPhotoNormal ?? textures.woodNormal, roughnessMap: textures.woodPhotoRoughness ?? textures.woodRoughness, normalScale: textures.woodNormal ? new THREE.Vector2(0.22, 0.22) : undefined, color: 0x4b7496, roughness: 0.85 })), // Fjord blue
+    trackMat(new THREE.MeshStandardMaterial({ map: textures.woodAlbedo ?? textures.wood, normalMap: textures.woodPhotoNormal ?? textures.woodNormal, roughnessMap: textures.woodPhotoRoughness ?? textures.woodRoughness, normalScale: textures.woodNormal ? new THREE.Vector2(0.22, 0.22) : undefined, color: 0xc29346, roughness: 0.85 })), // Ochre gold
+    trackMat(new THREE.MeshStandardMaterial({ map: textures.woodAlbedo ?? textures.wood, normalMap: textures.woodPhotoNormal ?? textures.woodNormal, roughnessMap: textures.woodPhotoRoughness ?? textures.woodRoughness, normalScale: textures.woodNormal ? new THREE.Vector2(0.22, 0.22) : undefined, color: 0x5c8057, roughness: 0.85 })), // Moss green
   ];
 
   // Animated handles
@@ -181,6 +213,8 @@ export function createBerkLandmarks(
   const windmillRotors: THREE.Group[] = [];
   const bobbingShips: Array<{ group: THREE.Group; baseY: number; phase: number }> = [];
   const waterfallMistSprites: Array<{ sprite: THREE.Sprite; baseX: number; baseY: number; baseZ: number; phase: number }> = [];
+  const loadedModelAssets: THREE.Object3D[] = [];
+  let disposed = false;
 
   // Shared helper: Viking horned ridge beams
   const hornGeo = trackGeo(new THREE.ConeGeometry(0.45, 3.4, 6));
@@ -477,6 +511,7 @@ export function createBerkLandmarks(
 
   // --- 7. GROUNDED COLORFUL VIKING VILLAGE HOMES ---
   const houses = generateVillageHouses();
+  const proceduralVillageHomes: THREE.Group[] = [];
   const houseBoxGeo = trackGeo(new THREE.BoxGeometry(5.8, 4.0, 4.8));
   const longHouseGeo = trackGeo(new THREE.BoxGeometry(8.5, 4.2, 5.0));
   const roofSmallGeo = trackGeo(new THREE.ConeGeometry(4.9, 4.1, 4));
@@ -532,8 +567,78 @@ export function createBerkLandmarks(
         hg.add(mh);
       }
     }
+    proceduralVillageHomes.push(hg);
     group.add(hg);
   }
+
+  // --- 7b. Uploaded, textured Viking houses and cedar trees ---
+  const loadUploadedVikingHouses = async () => {
+    const loader = new GLTFLoader();
+    try {
+      const [houseGltf, treeGltf] = await Promise.all([
+        loader.loadAsync('/assets/viking_house.glb'),
+        loader.loadAsync('/assets/viking_tree.glb'),
+      ]);
+      if (disposed) return;
+      if (houseGltf.scene === null || treeGltf.scene === null) {
+        throw new Error('Uploaded Viking house or tree GLB has no scene.');
+      }
+
+      const addGlbModel = (
+        source: THREE.Object3D,
+        x: number,
+        z: number,
+        targetWidth: number,
+        rotationY: number,
+        castShadow: boolean
+      ) => {
+        const model = source.clone(true);
+        model.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(model);
+        const center = bounds.getCenter(new THREE.Vector3());
+        const size = bounds.getSize(new THREE.Vector3());
+        const span = Math.max(size.x, size.z);
+        if (!Number.isFinite(span) || span <= 0) return;
+
+        const wrapper = new THREE.Group();
+        model.position.set(-center.x, -bounds.min.y, -center.z);
+        wrapper.add(model);
+        wrapper.scale.setScalar(targetWidth / span);
+        wrapper.rotation.y = rotationY;
+        wrapper.position.set(x, getTerrainHeight(x, z) - 0.2, z);
+
+        model.traverse((object) => {
+          if (!(object instanceof THREE.Mesh)) return;
+          object.castShadow = castShadow;
+          object.receiveShadow = castShadow;
+          const meshMaterials = Array.isArray(object.material) ? object.material : [object.material];
+          for (const material of meshMaterials) {
+            if (!(material instanceof THREE.MeshStandardMaterial) && !(material instanceof THREE.MeshPhysicalMaterial)) continue;
+            material.envMapIntensity = 0.58;
+            material.roughness = Math.max(0.72, material.roughness);
+            material.needsUpdate = true;
+          }
+        });
+
+        loadedModelAssets.push(wrapper);
+        group.add(wrapper);
+      };
+
+      const modelHouseCount = Math.min(10, houses.length);
+      for (let i = 0; i < modelHouseCount; i++) {
+        group.remove(proceduralVillageHomes[i]);
+        const house = houses[i];
+        addGlbModel(houseGltf.scene, house.x, house.z, 10.5 * house.scale, house.rotationY, true);
+      }
+
+      for (const tree of heroTrees) {
+        addGlbModel(treeGltf.scene, tree.x, tree.z, 24 * tree.scale, tree.rotationY, false);
+      }
+    } catch (error) {
+      console.error('Uploaded Viking house/tree GLBs could not be loaded; procedural landmarks remain visible.', error);
+    }
+  };
+  void loadUploadedVikingHouses();
 
   // --- 8. THE COVE (Secret Secluded Lagoon Pool) & Cascading Waterfall ---
   const coveX = -54;
@@ -879,8 +984,28 @@ export function createBerkLandmarks(
   };
 
   const dispose = () => {
+    disposed = true;
     geometries.forEach((g) => g.dispose());
     materials.forEach((m) => m.dispose());
+    const loadedGeometries = new Set<THREE.BufferGeometry>();
+    const loadedMaterials = new Set<THREE.Material>();
+    const loadedTextures = new Set<THREE.Texture>();
+    for (const root of loadedModelAssets) {
+      root.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        loadedGeometries.add(object.geometry);
+        const meshMaterials = Array.isArray(object.material) ? object.material : [object.material];
+        for (const material of meshMaterials) {
+          loadedMaterials.add(material);
+          for (const value of Object.values(material)) {
+            if (value instanceof THREE.Texture) loadedTextures.add(value);
+          }
+        }
+      });
+    }
+    loadedGeometries.forEach((geometry) => geometry.dispose());
+    loadedMaterials.forEach((material) => material.dispose());
+    loadedTextures.forEach((texture) => texture.dispose());
     stackBump.dispose();
     wfTex.dispose();
   };

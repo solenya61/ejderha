@@ -2,7 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBoidsFlock, stepBoidsFlock } from './boids';
 import { VerletRibbon } from './verlet';
-import { ridgedFbm2D } from './terrainMath';
+import { generateVillageHouses, ridgedFbm2D } from './terrainMath';
+
+test('expanded Berk village includes a broad multi-terrace house layout', () => {
+  const houses = generateVillageHouses();
+  assert.ok(houses.length >= 20);
+  assert.ok(houses.some((house) => house.x < -50));
+  assert.ok(houses.some((house) => house.x > 50));
+});
 
 test('ridgedFbm2D produces bounded alpine ridge values', () => {
   for (let i = 0; i < 20; i++) {

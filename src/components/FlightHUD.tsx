@@ -24,6 +24,7 @@ interface FlightHUDProps {
   atmosphere: AtmosphereId;
   cameraMode: CameraModeId;
   muted: boolean;
+  buildVersion: string;
   onSelectAtmosphere: (id: AtmosphereId) => void;
   onSelectCamera: (id: CameraModeId) => void;
   onToggleMute: () => void;
@@ -54,6 +55,7 @@ export function FlightHUD({
   atmosphere,
   cameraMode,
   muted,
+  buildVersion,
   onSelectAtmosphere,
   onSelectCamera,
   onToggleMute,
@@ -160,6 +162,13 @@ export function FlightHUD({
 
         {/* Top-Right Compact Utility Controls */}
         <div className="pointer-events-auto relative flex items-center gap-2">
+          <div
+            aria-label={`Build ${buildVersion}`}
+            className="flex items-center gap-1 rounded-full border border-white/15 bg-slate-950/70 px-2 py-1 font-mono text-[9px] sm:text-[10px] tracking-wide text-white/85 shadow backdrop-blur"
+          >
+            <span className="text-amber-300">BUILD</span>
+            <code>{buildVersion.replace('+dirty', '*')}</code>
+          </div>
           <button
             type="button"
             tabIndex={-1}

@@ -4,6 +4,7 @@ import {
   GREAT_HALL_POS,
   SEA_LEVEL,
   generateForestTrees,
+  generateVillageHouses,
   getTerrainHeight,
 } from '../terrainMath';
 
@@ -20,10 +21,27 @@ export interface BerkWorld {
 
 export interface BerkTextures {
   rockBump: THREE.CanvasTexture;
+  rockNormal?: THREE.CanvasTexture;
+  rockRoughness?: THREE.CanvasTexture;
+  rockAlbedo?: THREE.Texture;
+  rockPhotoNormal?: THREE.Texture;
+  rockPhotoRoughness?: THREE.Texture;
   wood: THREE.CanvasTexture;
+  woodNormal?: THREE.CanvasTexture;
+  woodRoughness?: THREE.CanvasTexture;
+  woodAlbedo?: THREE.Texture;
+  woodPhotoNormal?: THREE.Texture;
+  woodPhotoRoughness?: THREE.Texture;
+  grassAlbedo?: THREE.Texture;
+  grassPhotoNormal?: THREE.Texture;
+  grassPhotoRoughness?: THREE.Texture;
   sail: THREE.CanvasTexture;
   roofShingle: THREE.CanvasTexture;
+  roofNormal?: THREE.CanvasTexture;
+  roofRoughness?: THREE.CanvasTexture;
   stoneWall: THREE.CanvasTexture;
+  stoneNormal?: THREE.CanvasTexture;
+  stoneRoughness?: THREE.CanvasTexture;
   cloudPuff: THREE.CanvasTexture;
   glowSprite: THREE.CanvasTexture;
   godRay: THREE.CanvasTexture;
@@ -236,8 +254,8 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
   group.add(auroraMesh);
 
   // --- 3. Sculpted Ridged Multifractal Berk Archipelago Terrain ---
-  const terrainSize = 1360;
-  const segments = 256;
+  const terrainSize = 2200;
+  const segments = 320;
   const terrainGeo = trackGeo(new THREE.PlaneGeometry(terrainSize, terrainSize, segments, segments));
   terrainGeo.rotateX(-Math.PI / 2);
 
@@ -361,20 +379,34 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
   terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
   const terrainBump = textures.rockBump.clone();
+  const terrainNormal = textures.rockNormal?.clone();
+  const terrainRoughness = textures.rockRoughness?.clone();
   terrainBump.wrapS = THREE.RepeatWrapping;
   terrainBump.wrapT = THREE.RepeatWrapping;
   terrainBump.repeat.set(36, 36);
   terrainBump.needsUpdate = true;
+  if (terrainNormal && terrainRoughness) {
+    for (const texture of [terrainNormal, terrainRoughness]) {
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(36, 36);
+      texture.needsUpdate = true;
+    }
+  }
 
   // Height-exponential Mie golden valley haze shared across terrain, sea stacks, and pines
   const valleyMistUniforms = createMieMistUniforms();
   const terrainMat = trackMat(
     new THREE.MeshStandardMaterial({
       vertexColors: true,
+      map: textures.rockAlbedo,
       roughness: 0.96,
       metalness: 0.02,
       bumpMap: terrainBump,
       bumpScale: 2.85,
+      normalMap: textures.rockPhotoNormal ?? terrainNormal,
+      normalScale: terrainNormal ? new THREE.Vector2(0.34, 0.34) : undefined,
+      roughnessMap: textures.rockPhotoRoughness ?? terrainRoughness,
     })
   );
   applyMieMistToMaterial(terrainMat, valleyMistUniforms, 1.0, 'terrain_mie');
@@ -502,30 +534,49 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
       `,
     })
   );
-  const oceanGeo = trackGeo(new THREE.PlaneGeometry(2800, 2800, 128, 128));
+  const oceanGeo = trackGeo(new THREE.PlaneGeometry(4200, 4200, 128, 128));
   oceanGeo.rotateX(-Math.PI / 2);
   const ocean = new THREE.Mesh(oceanGeo, oceanMat);
   ocean.position.y = SEA_LEVEL;
   group.add(ocean);
 
   // --- 5..9. Canonical Isle of Berk Landmarks, Colorful Village, Harbor & Guardian Statues ---
+  const trees = generateForestTrees(820);
+  const villageHouses = generateVillageHouses();
+  const heroTrees = trees.filter((tree) =>
+    villageHouses.every((house) => Math.hypot(tree.x - house.x, tree.z - house.z) > 18)
+  ).slice(0, 6);
   const landmarks = createBerkLandmarks(
     {
       rockBump: textures.rockBump,
+      rockNormal: textures.rockNormal,
+      rockRoughness: textures.rockRoughness,
+      rockAlbedo: textures.rockAlbedo,
+      rockPhotoNormal: textures.rockPhotoNormal,
+      rockPhotoRoughness: textures.rockPhotoRoughness,
       wood: textures.wood,
+      woodNormal: textures.woodNormal,
+      woodRoughness: textures.woodRoughness,
+      woodAlbedo: textures.woodAlbedo,
+      woodPhotoNormal: textures.woodPhotoNormal,
+      woodPhotoRoughness: textures.woodPhotoRoughness,
       sail: textures.sail,
       roofShingle: textures.roofShingle,
+      roofNormal: textures.roofNormal,
+      roofRoughness: textures.roofRoughness,
       stoneWall: textures.stoneWall,
+      stoneNormal: textures.stoneNormal,
+      stoneRoughness: textures.stoneRoughness,
       glowSprite: textures.glowSprite,
       cloudPuff: textures.cloudPuff,
     },
-    valleyMistUniforms
+    valleyMistUniforms,
+    heroTrees
   );
   group.add(landmarks.group);
   const hallY = getTerrainHeight(GREAT_HALL_POS.x, GREAT_HALL_POS.z);
 
   // --- 10. Multi-Tier Branching Nordic Pines across Berk & outer fjord archipelago ---
-  const trees = generateForestTrees(460);
   const trunkGeo = trackGeo(new THREE.CylinderGeometry(0.24, 0.52, 3.8, 6));
   trunkGeo.translate(0, 1.8, 0);
 
@@ -556,6 +607,15 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
   const pineColor = new THREE.Color();
   for (let i = 0; i < trees.length; i++) {
     const t = trees[i];
+    if (heroTrees.includes(t)) {
+      dummy.position.set(t.x, t.y, t.z);
+      dummy.scale.setScalar(0);
+      dummy.updateMatrix();
+      for (const mesh of [trunkMesh, tier1Mesh, tier2Mesh, tier3Mesh, tier4Mesh]) {
+        mesh.setMatrixAt(i, dummy.matrix);
+      }
+      continue;
+    }
     const leanX = Math.sin(i * 1.9) * 0.06;
     const leanZ = Math.cos(i * 1.3) * 0.06;
     dummy.position.set(t.x, t.y - 0.6, t.z);
@@ -792,6 +852,9 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
       metalness: 0.02,
       bumpMap: terrainBump,
       bumpScale: 0.45,
+      normalMap: terrainNormal,
+      normalScale: terrainNormal ? new THREE.Vector2(0.24, 0.24) : undefined,
+      roughnessMap: terrainRoughness,
     })
   );
   const boulderMax = 110;
@@ -1204,6 +1267,8 @@ export function createBerkIsland(textures: BerkTextures): BerkWorld {
     geometries.forEach((g) => g.dispose());
     materials.forEach((m) => m.dispose());
     terrainBump.dispose();
+    terrainNormal?.dispose();
+    terrainRoughness?.dispose();
   };
 
   return { group, applyAtmosphere, update, dispose };

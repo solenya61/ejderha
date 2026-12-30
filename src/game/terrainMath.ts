@@ -325,6 +325,19 @@ export function generateVillageHouses(): HouseDef[] {
     // Outer harbor arm huts
     { x: -44, z: 40, rot: 1.1, scale: 0.8, variant: 'small' },
     { x: 46, z: 42, rot: -1.15, scale: 0.82, variant: 'small' },
+    // Expanded film-style Berk village ring
+    { x: -58, z: 8, rot: 1.2, scale: 1.08, variant: 'long' },
+    { x: -52, z: -20, rot: 0.72, scale: 0.96, variant: 'small' },
+    { x: -68, z: 28, rot: 0.96, scale: 0.9, variant: 'small' },
+    { x: 58, z: 8, rot: -1.1, scale: 1.02, variant: 'long' },
+    { x: 66, z: 28, rot: -0.92, scale: 0.92, variant: 'small' },
+    { x: 52, z: -24, rot: -0.68, scale: 0.98, variant: 'small' },
+    { x: -76, z: 48, rot: 1.28, scale: 0.88, variant: 'small' },
+    { x: 78, z: 52, rot: -1.24, scale: 0.9, variant: 'small' },
+    { x: -36, z: 56, rot: 0.92, scale: 0.86, variant: 'small' },
+    { x: 38, z: 58, rot: -0.82, scale: 0.88, variant: 'small' },
+    { x: -18, z: 62, rot: 0.48, scale: 0.82, variant: 'small' },
+    { x: 18, z: 64, rot: -0.42, scale: 0.84, variant: 'small' },
   ];
 
   for (const c of candidates) {

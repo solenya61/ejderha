@@ -47,6 +47,31 @@ export function applyJoystickCurve(value: number, deadzone = FLIGHT_CONSTANTS.DE
 }
 
 export function createInitialFlightState(): FlightState {
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('map')) {
+    return {
+      x: 0,
+      y: 260,
+      z: 520,
+      yaw: 0,
+      pitch: -0.48,
+      roll: 0,
+      speed: 34,
+      verticalVel: 0,
+      wingPhase: 0,
+      glideAmount: 0.15,
+      diveFactor: 0,
+      boostAmount: 0,
+      turnRate: 0,
+      distanceFlown: 0,
+      stamina: 100,
+      fireCooldown: 0,
+      fireAnim: 0,
+      trauma: 0,
+      waterSkim: 0,
+      flapBurst: 0,
+    };
+  }
+
   // Spawn south-east over the shimmering harbor cove, facing the Great Hall & twin dragon statues
   return {
     x: 18,

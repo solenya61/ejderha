@@ -8,6 +8,78 @@ function createCanvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2
   return [canvas, ctx];
 }
 
+export function createPbrNormalTexture(
+  heightSource: THREE.CanvasTexture,
+  maxAniso: number,
+  strength: number
+): THREE.CanvasTexture {
+  const source = heightSource.image as HTMLCanvasElement;
+  const size = Math.min(source.width, source.height);
+  if (!size) throw new Error('Cannot generate a normal map from an empty texture.');
+  const [sourceCanvas, sourceCtx] = createCanvas(size);
+  sourceCtx.drawImage(source, 0, 0, size, size);
+  const pixels = sourceCtx.getImageData(0, 0, size, size).data;
+  const [normalCanvas, normalCtx] = createCanvas(size);
+  const normalPixels = normalCtx.createImageData(size, size);
+  const luminance = (x: number, y: number) => {
+    const index = ((y + size) % size) * size * 4 + ((x + size) % size) * 4;
+    return (pixels[index] * 0.2126 + pixels[index + 1] * 0.7152 + pixels[index + 2] * 0.0722) / 255;
+  };
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (luminance(x + 1, y) - luminance(x - 1, y)) * strength;
+      const dy = (luminance(x, y + 1) - luminance(x, y - 1)) * strength;
+      const length = Math.hypot(dx, dy, 1);
+      const index = (y * size + x) * 4;
+      normalPixels.data[index] = Math.round(((-dx / length) * 0.5 + 0.5) * 255);
+      normalPixels.data[index + 1] = Math.round(((-dy / length) * 0.5 + 0.5) * 255);
+      normalPixels.data[index + 2] = Math.round(((1 / length) * 0.5 + 0.5) * 255);
+      normalPixels.data[index + 3] = 255;
+    }
+  }
+  normalCtx.putImageData(normalPixels, 0, 0);
+  const texture = new THREE.CanvasTexture(normalCanvas);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.wrapS = heightSource.wrapS;
+  texture.wrapT = heightSource.wrapT;
+  texture.repeat.copy(heightSource.repeat);
+  texture.anisotropy = Math.min(8, maxAniso);
+  return texture;
+}
+
+export function createPbrRoughnessTexture(
+  sourceTexture: THREE.CanvasTexture,
+  maxAniso: number,
+  baseRoughness: number,
+  variation: number
+): THREE.CanvasTexture {
+  const source = sourceTexture.image as HTMLCanvasElement;
+  const size = Math.min(source.width, source.height);
+  if (!size) throw new Error('Cannot generate a roughness map from an empty texture.');
+  const [sourceCanvas, sourceCtx] = createCanvas(size);
+  sourceCtx.drawImage(source, 0, 0, size, size);
+  const pixels = sourceCtx.getImageData(0, 0, size, size).data;
+  const [roughCanvas, roughCtx] = createCanvas(size);
+  const roughPixels = roughCtx.createImageData(size, size);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const luminance = (pixels[i] * 0.2126 + pixels[i + 1] * 0.7152 + pixels[i + 2] * 0.0722) / 255;
+    const roughness = THREE.MathUtils.clamp(baseRoughness + (luminance - 0.5) * variation, 0.5, 1);
+    const value = Math.round(roughness * 255);
+    roughPixels.data[i] = value;
+    roughPixels.data[i + 1] = value;
+    roughPixels.data[i + 2] = value;
+    roughPixels.data[i + 3] = 255;
+  }
+  roughCtx.putImageData(roughPixels, 0, 0);
+  const texture = new THREE.CanvasTexture(roughCanvas);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.wrapS = sourceTexture.wrapS;
+  texture.wrapT = sourceTexture.wrapT;
+  texture.repeat.copy(sourceTexture.repeat);
+  texture.anisotropy = Math.min(8, maxAniso);
+  return texture;
+}
+
 /** Tileable bump/roughness noise for basalt cliffs & terrain micro-relief */
 export function createRockBumpTexture(maxAniso: number): THREE.CanvasTexture {
   const size = 256;

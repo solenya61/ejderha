@@ -16,6 +16,8 @@ import {
   createDragonScaleAlbedoTexture,
   createDragonScaleBumpTexture,
   createGodRayTexture,
+  createPbrNormalTexture,
+  createPbrRoughnessTexture,
   createRockBumpTexture,
   createRoofShingleTexture,
   createSailTexture,
@@ -169,16 +171,64 @@ export class BerkFlightEngine {
 
     const maxAniso = this.renderer?.capabilities.getMaxAnisotropy() ?? 1;
     const rockBump = createRockBumpTexture(maxAniso);
+    const rockNormal = createPbrNormalTexture(rockBump, maxAniso, 1.1);
+    const rockRoughness = createPbrRoughnessTexture(rockBump, maxAniso, 0.88, 0.16);
     const scaleBump = createDragonScaleBumpTexture(maxAniso);
+    const scaleNormal = createPbrNormalTexture(scaleBump, maxAniso, 0.75);
+    const scaleRoughness = createPbrRoughnessTexture(scaleBump, maxAniso, 0.78, 0.18);
     const scaleAlbedo = createDragonScaleAlbedoTexture(maxAniso);
     const woodTex = createWoodTexture(maxAniso);
+    const woodNormal = createPbrNormalTexture(woodTex, maxAniso, 0.22);
+    const woodRoughness = createPbrRoughnessTexture(woodTex, maxAniso, 0.86, 0.12);
     const roofShingle = createRoofShingleTexture(maxAniso);
+    const roofNormal = createPbrNormalTexture(roofShingle, maxAniso, 0.2);
+    const roofRoughness = createPbrRoughnessTexture(roofShingle, maxAniso, 0.9, 0.12);
     const stoneWall = createStoneWallTexture(maxAniso);
+    const stoneNormal = createPbrNormalTexture(stoneWall, maxAniso, 0.28);
+    const stoneRoughness = createPbrRoughnessTexture(stoneWall, maxAniso, 0.9, 0.14);
     const sailTex = createSailTexture(maxAniso);
     const spriteTex = createSoftParticleTexture();
     const cloudPuff = createCloudPuffTexture();
     const godRay = createGodRayTexture();
-    this.textures = [rockBump, scaleBump, scaleAlbedo, woodTex, roofShingle, stoneWall, sailTex, spriteTex, cloudPuff, godRay];
+    const textureLoader = new THREE.TextureLoader();
+    const rockAlbedo = textureLoader.load('/assets/pbr/rocks/albedo.jpg');
+    rockAlbedo.colorSpace = THREE.SRGBColorSpace;
+    rockAlbedo.wrapS = rockAlbedo.wrapT = THREE.RepeatWrapping;
+    rockAlbedo.repeat.set(12, 12);
+    rockAlbedo.anisotropy = Math.min(8, maxAniso);
+    const rockPhotoNormal = new THREE.TextureLoader().load('/assets/pbr/rocks/normal.jpg');
+    rockPhotoNormal.wrapS = rockPhotoNormal.wrapT = THREE.RepeatWrapping;
+    rockPhotoNormal.repeat.set(12, 12);
+    const rockPhotoRoughness = new THREE.TextureLoader().load('/assets/pbr/rocks/roughness.jpg');
+    rockPhotoRoughness.wrapS = rockPhotoRoughness.wrapT = THREE.RepeatWrapping;
+    rockPhotoRoughness.repeat.set(12, 12);
+    const grassAlbedo = new THREE.TextureLoader().load('/assets/pbr/grass/albedo.jpg');
+    grassAlbedo.colorSpace = THREE.SRGBColorSpace;
+    grassAlbedo.wrapS = grassAlbedo.wrapT = THREE.RepeatWrapping;
+    grassAlbedo.repeat.set(14, 14);
+    const grassPhotoNormal = new THREE.TextureLoader().load('/assets/pbr/grass/normal.jpg');
+    grassPhotoNormal.wrapS = grassPhotoNormal.wrapT = THREE.RepeatWrapping;
+    grassPhotoNormal.repeat.set(14, 14);
+    const grassPhotoRoughness = new THREE.TextureLoader().load('/assets/pbr/grass/roughness.jpg');
+    grassPhotoRoughness.wrapS = grassPhotoRoughness.wrapT = THREE.RepeatWrapping;
+    grassPhotoRoughness.repeat.set(14, 14);
+    const woodAlbedo = new THREE.TextureLoader().load('/assets/pbr/wood/albedo.jpg');
+    woodAlbedo.colorSpace = THREE.SRGBColorSpace;
+    woodAlbedo.wrapS = woodAlbedo.wrapT = THREE.RepeatWrapping;
+    woodAlbedo.repeat.set(4, 4);
+    const woodPhotoNormal = new THREE.TextureLoader().load('/assets/pbr/wood/normal.jpg');
+    woodPhotoNormal.wrapS = woodPhotoNormal.wrapT = THREE.RepeatWrapping;
+    woodPhotoNormal.repeat.set(4, 4);
+    const woodPhotoRoughness = new THREE.TextureLoader().load('/assets/pbr/wood/roughness.jpg');
+    woodPhotoRoughness.wrapS = woodPhotoRoughness.wrapT = THREE.RepeatWrapping;
+    woodPhotoRoughness.repeat.set(4, 4);
+    this.textures = [
+      rockBump, rockNormal, rockRoughness, scaleBump, scaleNormal, scaleRoughness, scaleAlbedo,
+      woodTex, woodNormal, woodRoughness, roofShingle, roofNormal, roofRoughness,
+      stoneWall, stoneNormal, stoneRoughness, sailTex, spriteTex, cloudPuff, godRay,
+      rockAlbedo, rockPhotoNormal, rockPhotoRoughness, grassAlbedo, grassPhotoNormal, grassPhotoRoughness,
+      woodAlbedo, woodPhotoNormal, woodPhotoRoughness,
+    ];
 
     // 3-point atmospheric lighting rig (single high-res shadow caster on GPU)
     this.sunLight = new THREE.DirectionalLight(0xffd494, 3.35);
@@ -207,10 +257,27 @@ export class BerkFlightEngine {
     // Modular procedural world & dragon
     this.berk = createBerkIsland({
       rockBump,
+      rockNormal,
+      rockRoughness,
+      rockAlbedo,
+      rockPhotoNormal,
+      rockPhotoRoughness,
       wood: woodTex,
+      woodNormal,
+      woodRoughness,
+      woodAlbedo,
+      woodPhotoNormal,
+      woodPhotoRoughness,
+      grassAlbedo,
+      grassPhotoNormal,
+      grassPhotoRoughness,
       sail: sailTex,
       roofShingle,
+      roofNormal,
+      roofRoughness,
       stoneWall,
+      stoneNormal,
+      stoneRoughness,
       cloudPuff,
       glowSprite: spriteTex,
       godRay,
