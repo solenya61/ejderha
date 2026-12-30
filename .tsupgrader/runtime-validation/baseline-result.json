@@ -1,0 +1,196 @@
+{
+  "planHash": "ca4077fbbc2295dddf1b1c94bb5fd3751b0a4f8905838dd68f9246e8abc74cf8",
+  "phase": "baseline",
+  "recordedAtUtc": "2026-12-30T13:58:13.6025417Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 13123,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "typescript-no-emit",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\n\n\u003E react-example@0.0.0 lint\n\u003E tsc --noEmit\n\n",
+        "durationMs": 582
+      },
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\n\n\u003E react-example@0.0.0 build\n\u003E vite build\n\n(!) Your Vite config uses features that are unsupported by \u0060configLoader: \u0027native\u0027\u0060, which is planned to become the default in a future major version of Vite:\n  - \u0060__dirname\u0060 (vite.config.ts:22:40). Use \u0060import.meta.dirname\u0060 instead\nSet \u0060VITE_CONFIG_NATIVE_IGNORE_WARNING=true\u0060 to suppress this warning.\nvite v8.4.6 building client environment for production...\ntransforming...\n\u2713 1680 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   1.39 kB \u2502 gzip:   0.65 kB\ndist/assets/index-BzcYnZmt.css   19.99 kB \u2502 gzip:   4.88 kB\ndist/assets/index-CdRcP6tL.js   946.92 kB \u2502 gzip: 257.66 kB\n\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n\u2713 built in 3.12s\n[PLUGIN_TIMINGS] JavaScript callbacks ran for 2.8s of the 3.1s build (91%).\n\n  total  %build  calls   avg   max  callback\n   2.6s     83%      1  2.6s  2.6s  plugin vite:prepare-out-dir \u00B7 renderStart\n\nLearn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings\n\n",
+        "durationMs": 3574
+      },
+      {
+        "name": "dev-server-home-200",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\n\u003Chtml lang=\u0022tr\u0022\u003E\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\n    \u003Cmeta\n      name=\u0022viewport\u0022\n      content=\u0022width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover\u0022\n    /\u003E\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#101822\u0022 /\u003E\n    \u003Ctitle\u003EBerk G\u00F6ky\u00FCz\u00FC\u003C/title\u003E\n    \u003Cmeta\n      name=\u0022description\u0022\n      content=\u0022Berk Adas\u0131 \u00FCzerinde mobil odakl\u0131, sinematik 3D ejderha serbest u\u00E7u\u015F deneyimi.\u0022\n    /\u003E\n    \u003Cmeta property=\u0022og:title\u0022 content=\u0022Berk G\u00F6ky\u00FCz\u00FC\u0022 /\u003E\n    \u003Cmeta\n      property=\u0022og:description\u0022\n      content=\u0022Berk Adas\u0131 \u00FCzerinde mobil odakl\u0131, sinematik 3D ejderha serbest u\u00E7u\u015F deneyimi.\u0022\n    /\u003E\n    \u003Cmeta property=\u0022og:type\u0022 content=\u0022website\u0022 /\u003E\n    \u003Cmeta name=\u0022twitter:card\u0022 content=\u0022summary_large_image\u0022 /\u003E\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.googleapis.com\u0022 /\u003E\n    \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.gstatic.com\u0022 crossorigin /\u003E\n    \u003Clink\n      href=\u0022https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700\u0026family=JetBrains\u002BMono:wght@500;600\u0026family=Plus\u002BJakarta\u002BSans:wght@400;500;600;700\u0026display=swap\u0022\n      rel=\u0022stylesheet\u0022\n    /\u003E\n  \u003C/head\u003E\n  \u003Cbody class=\u0022bg-[#101822] text-[#F2ECE1] overflow-hidden select-none\u0022\u003E\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\n  \u003C/body\u003E\n\u003C/html\u003E\n\n--- server output ---\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\n\n\u003E react-example@0.0.0 dev\n\u003E vite --port=3000 --host=0.0.0.0 --port 3001 --strictPort\n\n(!) Your Vite config uses features that are unsupported by \u0060configLoader: \u0027native\u0027\u0060, which is planned to become the default in a future major version of Vite:\n  - \u0060__dirname\u0060 (vite.config.ts:22:40). Use \u0060import.meta.dirname\u0060 instead\nSet \u0060VITE_CONFIG_NATIVE_IGNORE_WARNING=true\u0060 to suppress this warning.\n\n  VITE v8.4.6  ready in 304 ms\n\n  \u279C  Local:   http://localhost:3001/\n  \u279C  Network: http://10.0.0.9:3001/  eth0\n",
+        "durationMs": 689
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\n\n\u003E react-example@0.0.0 test\n\u003E tsx --test src/game/flightPhysics.test.ts src/game/realismSystems.test.ts\n\n\u2714 applyJoystickCurve respects deadzone and preserves direction sign (1.530793ms)\n\u2714 diving builds speed while climbing slows speed down (6.046311ms)\n\u2714 wing flap triggers upward lift, stamina drain, and flap burst visual flag (0.302613ms)\n\u2714 plasma fire obeys cooldown and consumes edge trigger cleanly (0.833353ms)\n\u2714 soft ocean and terrain clearance prevents dragon from going underground or underwater (0.592575ms)\n\u2714 initial spawn position is open air facing Berk harbor (0.237151ms)\n\u2714 ridgedFbm2D produces bounded alpine ridge values (1.907506ms)\n\u2714 boids flock advances smoothly within speed bounds (3.660043ms)\n\u2714 verlet ribbon pins root node and maintains segment lengths under strong wind (1.472675ms)\n\u2139 tests 9\n\u2139 suites 0\n\u2139 pass 9\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 320.004614\n",
+        "durationMs": 733,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      }
+    ],
+    "executions": [
+      {
+        "source": "setup[0]",
+        "resolvedExecutable": "/home/codespace/nvm/current/bin/npm",
+        "args": [
+          "ci"
+        ],
+        "cwd": "/workspaces/ejderha",
+        "env": {},
+        "prependPath": [],
+        "platform": "linux",
+        "nodeExecutable": "/home/codespace/nvm/current/bin/node",
+        "nodeVersion": "v24.22.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "/home/codespace/nvm/current/bin/npm",
+        "packageManagerVersion": "11.19.1",
+        "cleanup": {
+          "RootProcessId": 19170,
+          "Completed": true,
+          "ProcessesObserved": 1,
+          "ProcessesTerminated": 0,
+          "Failure": null
+        }
+      },
+      {
+        "source": "typescript-no-emit",
+        "resolvedExecutable": "/home/codespace/nvm/current/bin/npm",
+        "args": [
+          "run",
+          "lint"
+        ],
+        "cwd": "/workspaces/ejderha",
+        "env": {},
+        "prependPath": [],
+        "platform": "linux",
+        "nodeExecutable": "/home/codespace/nvm/current/bin/node",
+        "nodeVersion": "v24.22.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "/home/codespace/nvm/current/bin/npm",
+        "packageManagerVersion": "11.19.1",
+        "cleanup": {
+          "RootProcessId": 19327,
+          "Completed": true,
+          "ProcessesObserved": 1,
+          "ProcessesTerminated": 0,
+          "Failure": null
+        }
+      },
+      {
+        "source": "production-build",
+        "resolvedExecutable": "/home/codespace/nvm/current/bin/npm",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "/workspaces/ejderha",
+        "env": {},
+        "prependPath": [],
+        "platform": "linux",
+        "nodeExecutable": "/home/codespace/nvm/current/bin/node",
+        "nodeVersion": "v24.22.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "/home/codespace/nvm/current/bin/npm",
+        "packageManagerVersion": "11.19.1",
+        "cleanup": {
+          "RootProcessId": 19359,
+          "Completed": true,
+          "ProcessesObserved": 1,
+          "ProcessesTerminated": 0,
+          "Failure": null
+        }
+      },
+      {
+        "source": "dev-server-home-200",
+        "resolvedExecutable": "/home/codespace/nvm/current/bin/npm",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--port",
+          "3001",
+          "--strictPort"
+        ],
+        "cwd": "/workspaces/ejderha",
+        "env": {},
+        "prependPath": [],
+        "platform": "linux",
+        "nodeExecutable": "/home/codespace/nvm/current/bin/node",
+        "nodeVersion": "v24.22.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "/home/codespace/nvm/current/bin/npm",
+        "packageManagerVersion": "11.19.1",
+        "cleanup": {
+          "RootProcessId": 19427,
+          "Completed": true,
+          "ProcessesObserved": 1,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "/home/codespace/nvm/current/bin/npm",
+        "args": [
+          "test"
+        ],
+        "cwd": "/workspaces/ejderha",
+        "env": {},
+        "prependPath": [],
+        "platform": "linux",
+        "nodeExecutable": "/home/codespace/nvm/current/bin/node",
+        "nodeVersion": "v24.22.2",
+        "packageManager": "npm",
+        "packageManagerExecutable": "/home/codespace/nvm/current/bin/npm",
+        "packageManagerVersion": "11.19.1",
+        "cleanup": {
+          "RootProcessId": 19471,
+          "Completed": true,
+          "ProcessesObserved": 1,
+          "ProcessesTerminated": 0,
+          "Failure": null
+        }
+      }
+    ]
+  }
+}
